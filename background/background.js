@@ -138,7 +138,8 @@ browser.runtime.onMessage.addListener(msg => {
   } else if (msg.type === "setSearchEnabled") {
     return (async () => {
       await setSearchEnabled(msg.searchId, msg.enabled);
-      if (msg.enabled) checkSearch(msg.searchId, false);
+      // Run the check only if the extension itself is currently enabled.
+      if (msg.enabled && (await getEnabled())) checkSearch(msg.searchId, false);
       return true;
     })();
   } else if (msg.type === "testTelegram") {
