@@ -1,0 +1,9 @@
+# VS Code local history
+.history/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

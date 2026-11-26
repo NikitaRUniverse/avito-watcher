@@ -1,0 +1,52 @@
+{
+  "manifest_version": 2,
+  "name": "Avito Watcher",
+  "version": "1.0.0",
+  "description": "Отслеживает несколько поисков на Авито, классифицирует объявления по цене и отправляет их в Telegram.",
+  "author": "NikitaRUNI",
+  "developer": {
+    "name": "NikitaRUNI",
+    "url": "https://github.com/NikitaRUniverse"
+  },
+  "applications": {
+    "gecko": {
+      "id": "avito-watcher@n.a.cherkashin"
+    }
+  },
+  "permissions": [
+    "alarms",
+    "notifications",
+    "storage",
+    "tabs",
+    "https://www.avito.ru/*",
+    "https://api.telegram.org/*"
+  ],
+  "background": {
+    "scripts": ["shared/storage.js", "background/background.js"],
+    "persistent": false
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "browser_action": {
+    "default_title": "Avito Watcher",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.avito.ru/*"],
+      "js": ["content/content.js"]
+    }
+  ]
+}

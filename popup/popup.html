@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #1e1e2e;
+      --panel: #2a2a3c;
+      --text: #e6e6f0;
+      --muted: #9a9ab0;
+      --accent: #6c7cff;
+      --urgent: #ff6b6b;
+      --curious: #ffd93d;
+      --not-urgent: #6bcb77;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      width: 360px;
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      width: 100%;
+    }
+    .header h3 { font-size: 15px; font-weight: 600; }
+    .header .actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-left: auto;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { display: none; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 11px;
+      transition: background .2s;
+      cursor: pointer;
+    }
+    .slider::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform .2s;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::after { transform: translateX(18px); }
+    .content { padding: 10px 12px; }
+    .search-card {
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .search-card .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .search-card .name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .search-card .url {
+      color: var(--muted);
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+    .search-card .meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.15);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      background: var(--accent);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: .9; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.2);
+      color: var(--text);
+    }
+    .btn.small { padding: 3px 7px; font-size: 11px; }
+    .header .btn.small { padding: 4px 8px; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 0;
+    }
+    .footer {
+      padding: 10px 12px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      display: flex;
+      gap: 8px;
+    }
+    .footer .btn { flex: 1; }
+    #status {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 12px;
+      text-align: center;
+      transform: translateY(100%);
+      transition: transform .2s;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    #status.show { transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <label class="switch" title="Отслеживание">
+      <input type="checkbox" id="masterToggle">
+      <span class="slider"></span>
+    </label>
+    <div class="actions">
+      <button class="btn ghost small" id="openOptions">Настройки</button>
+      <button class="btn small" id="checkAll">Проверить все</button>
+    </div>
+  </div>
+
+  <div class="content" id="searchList"></div>
+
+  <div class="footer">
+    <button class="btn ghost" id="addSearch">+ Новый поиск</button>
+  </div>
+
+  <div id="status"></div>
+
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avito Watcher — Настройки</title>
+  <style>
+    :root {
+      --bg: #12121c;
+      --panel: #1e1e2e;
+      --panel2: #2a2a3c;
+      --text: #e6e6f0;
+      --muted: #9a9ab0;
+      --accent: #6c7cff;
+      --danger: #ff6b6b;
+      --urgent: #ff6b6b;
+      --curious: #ffd93d;
+      --not-urgent: #6bcb77;
+      --border: rgba(255,255,255,.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
+    body {
+      font-family: -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+
+    .row { display: flex; gap: 12px; }
+    .row > .field { flex: 1; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn:hover { opacity: .9; }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn.danger { background: var(--danger); }
+
+    .field .toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      width: 100%;
+    }
+    .toggle .label {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: break-word;
+      display: block;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .toggle input { display: none; }
+    .switch {
+      width: 40px; height: 22px;
+      border-radius: 11px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      position: relative;
+      transition: background .2s;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform .2s;
+    }
+    .toggle input:checked + .switch { background: var(--accent); }
+    .toggle input:checked + .switch::after { transform: translateX(18px); }
+
+    .hint { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .ok { color: var(--not-urgent); }
+    .err { color: var(--danger); }
+
+    /* Search editor */
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .editor-header h2 { margin-bottom: 0; }
+    .search-list { margin-bottom: 20px; }
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .search-row:hover { border-color: var(--accent); }
+    .search-row.dragging { opacity: .5; }
+    .search-row.drag-over { border-color: var(--accent); }
+    .search-row .drag-handle {
+      cursor: grab;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: -2px;
+      padding: 2px 6px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .search-row .drag-handle:active { cursor: grabbing; }
+    .search-row .name {
+      font-weight: 600;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .search-row .url {
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 40%;
+    }
+    .search-row .delete {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+    }
+    .urgency-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .urgency-tag {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      text-align: center;
+      font-size: 12px;
+      min-width: 90px;
+    }
+    .urgency-tag .range { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+    .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translate(-50%, 80px);
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+      transition: transform .25s;
+      z-index: 10;
+      font-size: 14px;
+    }
+    .toast.show { transform: translate(-50%, 0); }
+    .toast.ok { border-color: var(--not-urgent); }
+    .toast.err { border-color: var(--danger); }
+    .footer-card {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-row { margin-bottom: 6px; }
+    .footer-row a { color: var(--accent); text-decoration: none; }
+    .footer-row a:hover { text-decoration: underline; }
+    .footer-card .btn {
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Avito Watcher</h1>
+    <div class="sub">Отслеживание поисков и отправка в Telegram</div>
+
+    <!-- Master switch -->
+    <div class="card">
+      <div class="field" style="margin-bottom:0">
+        <label class="toggle">
+          <input type="checkbox" id="masterToggle">
+          <span class="switch"></span>
+          <span class="label" id="masterToggleLabel">Отслеживание включено</span>
+        </label>
+        <div class="hint" style="margin-top:6px">
+          При включении расширение сразу проверяет все поиски и запускает таймеры.
+        </div>
+      </div>
+    </div>
+
+    <!-- Telegram -->
+    <div class="card">
+      <h2>Telegram</h2>
+      <div class="field">
+        <label class="toggle">
+          <input type="checkbox" id="tgEnabled">
+          <span class="switch"></span>
+          <span class="label">Отправлять объявления в Telegram</span>
+        </label>
+      </div>
+      <div id="tgFields" class="hidden">
+        <div class="field">
+          <label>Токен бота</label>
+          <input type="password" id="tgToken" placeholder="123456789:ABCdefGHIjkl...">
+        </div>
+        <div class="field">
+          <label>Chat ID (можно несколько через запятую)</label>
+          <input type="text" id="tgChatId" placeholder="Например: 123456789, 987654321">
+        </div>
+        <div class="hint">
+          Создайте бота через <b>@BotFather</b>, добавьте его в чаты и узнайте их chat ID.
+          Укажите все ID через запятую, чтобы бот отправлял сообщения каждому получателю.
+          Эти же ID используются индивидуальными ботами поисков. Если Telegram не настроен,
+          объявления будут приходить как системные уведомления.
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn ghost" id="tgTest">Отправить тест</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Searches -->
+    <div class="card">
+      <div class="editor-header">
+        <h2>Сохранённые поиски</h2>
+        <button class="btn" id="addSearch">+ Новый поиск</button>
+      </div>
+      <div id="searchList" class="search-list"></div>
+      <p class="hint" id="noSearches">Пока нет поисков. Нажмите «Новый поиск», чтобы добавить.</p>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+
+      <div id="editor" class="hidden">
+        <div class="editor-header">
+          <h2 id="editorTitle">Редактирование</h2>
+        </div>
+        <input type="hidden" id="edId">
+        <div class="field">
+          <label>Название поиска</label>
+          <input type="text" id="edName" placeholder="Например: …">
+        </div>
+        <div class="field">
+          <label>Ссылка на поиск Avito</label>
+          <input type="text" id="edUrl" placeholder="https://www.avito.ru/...">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Интервал проверки (мин)</label>
+            <input type="number" id="edInterval" min="1" value="1">
+          </div>
+          <div class="field">
+            <label>Проверять первых N объявлений</label>
+            <input type="number" id="edCheckLimit" min="1" max="50" value="5">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Обязательные ключевые слова в названии</label>
+          <input type="text" id="edRequireKeywords" placeholder="Например: Xbox, &quot;с гарантией&quot;">
+          <div class="hint">
+            Объявление отправится, только если в его названии есть <b>все</b> указанные слова/фразы
+            (каждое — целиком). Перечисляйте через запятую, фразы — в кавычках.
+            Пустое поле означает «без ограничений». Регистр не имеет значения.
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Исключить по ключевым словам в названии</label>
+          <input type="text" id="edExcludeKeywords" placeholder="Например: S, &quot;Xbox Series S&quot;, белый">
+          <div class="hint">
+            Дополнительный фильтр поверх обязательных: объявление будет отброшено, если в его названии
+            встретится <b>любое</b> из этих слов/фраз (целиком). Синтаксис тот же — через запятую,
+            фразы в кавычках. Например, <b>S</b> исключит «Xbox Series S», но не «Xbox Series X».
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Уровни срочности по цене</label>
+          <div class="urgency-tags">
+            <div class="urgency-tag">🚀 Срочно<span class="range">≤ <span id="lowPreview"></span></span></div>
+            <div class="urgency-tag">💡 Любопытно<span class="range"><span id="midPreview"></span> … <span id="highPreview"></span></span></div>
+            <div class="urgency-tag">🐌 Не срочно<span class="range">&gt; <span id="notPreview"></span></span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Нижний порог (₽) — до него «Срочно»</label>
+            <input type="number" id="edLow" min="0" value="20000">
+          </div>
+          <div class="field">
+            <label>Верхний порог (₽) — до него «Любопытно»</label>
+            <input type="number" id="edHigh" min="0" value="40000">
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:8px">
+          <label class="toggle">
+            <input type="checkbox" id="edOwnBot">
+            <span class="switch"></span>
+            <span class="label">Свой бот для этого поиска</span>
+          </label>
+        </div>
+        <div id="edOwnBotFields" class="hidden">
+          <div class="field">
+            <label>Токен бота</label>
+            <input type="password" id="edOwnBotToken" placeholder="123456789:ABCdefGHIjkl...">
+            <div class="hint">
+              Этот бот отправляет сообщения тем же получателям (Chat ID), что указаны в основных настройках Telegram.
+            </div>
+          </div>
+          <div class="field">
+            <label class="toggle">
+              <input type="checkbox" id="edSkipMainBot">
+              <span class="switch"></span>
+              <span class="label">Не отправлять в основной бот</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn ghost" id="editorCancel">Отмена</button>
+          <button class="btn" id="editorSave">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data -->
+    <div class="card">
+      <h2>Резервная копия</h2>
+      <p class="hint" style="margin-bottom:12px">
+        Экспортируйте настройки поисков и Telegram в файл. После удаления и повторной установки
+        расширения (у него временный ID) хранилище сбрасывается — импортируйте файл, чтобы быстро всё восстановить.
+      </p>
+      <div class="actions" style="justify-content:flex-start;margin-top:0">
+        <button class="btn" id="exportData">Экспорт</button>
+        <button class="btn ghost" id="importData">Импорт</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="card footer-card">
+      <div class="footer-row">
+        <span>Версия: <b id="appVersion"></b></span>
+      </div>
+      <div class="footer-row">
+        <span>Автор: <a href="https://github.com/NikitaRUniverse" target="_blank" rel="noopener">NikitaRUNI</a></span>
+      </div>
+      <div class="actions" style="justify-content:flex-start;margin-top:12px">
+        <a class="btn" href="https://github.com/NikitaRUniverse/avito-watcher" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="../shared/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
