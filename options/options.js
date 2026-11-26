@@ -84,6 +84,20 @@ async function renderSearches(activeId = null) {
     handle.onclick = e => e.stopPropagation();
     handle.onmousedown = e => e.stopPropagation();
 
+    // Per-search enable/disable toggle.
+    const toggle = document.createElement("label");
+    toggle.className = "search-toggle-label";
+    toggle.innerHTML = `<input type="checkbox" class="search-toggle"><span class="switch"></span>`;
+    toggle.querySelector("input").checked = search.enabled !== false;
+    toggle.querySelector("input").addEventListener("change", async e => {
+      e.stopPropagation();
+      const enabled = toggle.querySelector("input").checked;
+      await browser.runtime.sendMessage({ type: "setSearchEnabled", searchId: search.id, enabled });
+      await renderSearches(activeId);
+    });
+    toggle.addEventListener("click", e => e.stopPropagation());
+    if (search.enabled === false) row.classList.add("disabled");
+
     const name = document.createElement("span");
     name.className = "name";
     name.textContent = search.name || "Без названия";
@@ -122,7 +136,7 @@ async function renderSearches(activeId = null) {
       await reorderSearch(draggedId, search.id);
     });
 
-    row.append(handle, name, url, del);
+    row.append(handle, toggle, name, url, del);
     row.onclick = () => openEditor(search);
     list.appendChild(row);
   }
@@ -186,6 +200,11 @@ function toggleOwnBotFields() {
   else hide($("edOwnBotFields"));
 }
 
+function toggleJitterFields() {
+  if ($("edJitter").checked) show($("edJitterFields"));
+  else hide($("edJitterFields"));
+}
+
 // Tracks whether the currently open editor has unsaved changes.
 let editorDirty = false;
 
@@ -204,8 +223,13 @@ function openEditor(search) {
   $("edName").value = search.name || "";
   setRandomNamePlaceholder();
   $("edUrl").value = search.url || "";
-  $("edInterval").value = search.interval || 1;
+  $("edInterval").value = search.interval || 2;
   $("edCheckLimit").value = search.checkLimit || 5;
+  const jitter = search.jitter || {};
+  $("edJitter").checked = jitter.enabled !== false;
+  $("edJitterBack").value = jitter.back ?? 30;
+  $("edJitterForward").value = jitter.forward ?? 30;
+  toggleJitterFields();
   // Quote multi-word phrases so they round-trip back into the field correctly.
   $("edExcludeKeywords").value = (search.excludeKeywords || [])
     .map(k => (k.includes(" ") ? `"${k}"` : k))
@@ -232,7 +256,7 @@ function openNewSearch() {
     id: "",
     name: "",
     url: "",
-    interval: 1,
+    interval: 2,
     checkLimit: 5,
     thresholds: { low: 20000, high: 40000 }
   });
@@ -242,10 +266,15 @@ async function saveEditor() {
   const id = $("edId").value;
   const name = $("edName").value.trim() || "Без названия";
   const url = $("edUrl").value.trim();
-  const interval = Math.max(1, Number($("edInterval").value) || 1);
+  const interval = Math.max(1, Number($("edInterval").value) || 2);
   const checkLimit = Math.min(50, Math.max(1, Number($("edCheckLimit").value) || 5));
   const low = Number($("edLow").value) || 0;
   const high = Number($("edHigh").value) || 0;
+  const jitter = {
+    enabled: $("edJitter").checked,
+    back: Math.max(0, Math.min(90, Number($("edJitterBack").value) || 0)),
+    forward: Math.max(0, Math.min(90, Number($("edJitterForward").value) || 0))
+  };
 
   const excludeKeywords = parseKeywordList($("edExcludeKeywords").value);
   const requireKeywords = parseKeywordList($("edRequireKeywords").value);
@@ -270,6 +299,7 @@ async function saveEditor() {
       name,
       url,
       interval,
+      jitter,
       checkLimit,
       thresholds: { low, high },
       ownBot,
@@ -277,7 +307,7 @@ async function saveEditor() {
       requireKeywords
     };
   } else {
-    searches.push(defaultSearch({ name, url, interval, checkLimit, thresholds: { low, high }, ownBot, excludeKeywords, requireKeywords }));
+    searches.push(defaultSearch({ name, url, interval, jitter, checkLimit, thresholds: { low, high }, ownBot, excludeKeywords, requireKeywords }));
   }
 
   await saveSearches(searches);
@@ -335,10 +365,18 @@ async function importData(file) {
     return defaultSearch({
       id: s.id || uid(),
       name: s.name,
+      // Preserve the enabled/disabled state across import.
+      enabled: s.enabled !== false,
       url: s.url,
       interval: s.interval,
       checkLimit: s.checkLimit,
       thresholds: s.thresholds,
+      // Preserve jitter settings across import (defaults for old backups).
+      jitter: {
+        enabled: s.jitter ? s.jitter.enabled !== false : true,
+        back: s.jitter?.back ?? 30,
+        forward: s.jitter?.forward ?? 30
+      },
       ownBot: {
         enabled: !!ownBot.enabled,
         botToken: ownBot.botToken || "",
@@ -382,6 +420,7 @@ $("editorCancel").addEventListener("click", () => hide($("editor")));
 $("edLow").addEventListener("input", updatePreview);
 $("edHigh").addEventListener("input", updatePreview);
 $("edOwnBot").addEventListener("change", toggleOwnBotFields);
+$("edJitter").addEventListener("change", toggleJitterFields);
 
 // Mark the editor as having unsaved changes on any field edit.
 const editorEl = $("editor");

@@ -26,10 +26,23 @@ function renderSearch(search) {
 
   const row = document.createElement("div");
   row.className = "row";
-  row.innerHTML = `<span class="name"></span>
+  row.innerHTML = `<label class="switch small" title="Отслеживать этот поиск">
+      <input type="checkbox" class="search-toggle">
+      <span class="slider"></span>
+    </label>
+    <span class="name"></span>
     <button class="btn ghost small" data-action="edit">Настроить</button>
     <button class="btn small" data-action="check">▶</button>`;
   row.querySelector(".name").textContent = search.name || "Без названия";
+  const toggle = row.querySelector(".search-toggle");
+  toggle.checked = search.enabled !== false;
+  toggle.onclick = e => e.stopPropagation();
+  toggle.addEventListener("change", async () => {
+    await browser.runtime.sendMessage({ type: "setSearchEnabled", searchId: search.id, enabled: toggle.checked });
+    showStatus(toggle.checked ? "Поиск включён" : "Поиск выключен");
+    render();
+  });
+  if (search.enabled === false) card.classList.add("disabled");
 
   const urlEl = document.createElement("div");
   urlEl.className = "url";

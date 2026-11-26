@@ -25,8 +25,13 @@ function defaultSearch(overrides = {}) {
   return {
     id: uid(),
     name: "",
+    enabled: true,
     url: DEFAULT_URL,
-    interval: 1,
+    interval: 2,
+    // Randomize the actual check interval by this percentage around the base
+    // interval, to avoid a rigid schedule that could look like automated
+    // requests and get the IP blocked.
+    jitter: { enabled: true, back: 30, forward: 30 },
     checkLimit: 5,
     thresholds: { low: 20000, high: 40000 },
     // Per-search bot: when enabled, sends notifications via its own bot token.

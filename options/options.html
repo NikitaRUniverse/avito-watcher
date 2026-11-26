@@ -165,6 +165,34 @@
       flex-shrink: 0;
     }
     .search-row .drag-handle:active { cursor: grabbing; }
+    .search-row .search-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .search-row .search-toggle { display: none; }
+    .search-row .search-toggle-label .switch {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .search-row .search-toggle-label .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform .2s, background .2s;
+    }
+    .search-row .search-toggle:checked + .switch { background: var(--accent); }
+    .search-row .search-toggle:checked + .switch::after { transform: translateX(16px); background: #fff; }
+    .search-row.disabled { opacity: .55; }
     .search-row .name {
       font-weight: 600;
       flex: 1;
@@ -310,11 +338,35 @@
         <div class="row">
           <div class="field">
             <label>Интервал проверки (мин)</label>
-            <input type="number" id="edInterval" min="1" value="1">
+            <input type="number" id="edInterval" min="1" value="2">
           </div>
           <div class="field">
             <label>Проверять первых N объявлений</label>
             <input type="number" id="edCheckLimit" min="1" max="50" value="5">
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:8px">
+          <label class="toggle">
+            <input type="checkbox" id="edJitter">
+            <span class="switch"></span>
+            <span class="label">Случайный разброс интервала проверки</span>
+          </label>
+          <div class="hint" style="margin-top:6px">
+            Нужен, если IP попадает под блокировку из-за автоматических запросов:
+            фактические проверки выполняются с разбросом вокруг заданного интервала.
+          </div>
+        </div>
+        <div id="edJitterFields" class="hidden">
+          <div class="row">
+            <div class="field">
+              <label>Разброс назад (%)</label>
+              <input type="number" id="edJitterBack" min="0" max="90" value="30">
+            </div>
+            <div class="field">
+              <label>Разброс вперёд (%)</label>
+              <input type="number" id="edJitterForward" min="0" max="90" value="30">
+            </div>
           </div>
         </div>
 

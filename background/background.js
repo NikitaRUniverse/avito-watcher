@@ -68,22 +68,38 @@ async function scheduleAll() {
   const searches = await getSearches();
 
   for (const search of searches) {
-    const minutes = Math.max(1, search.interval || 1);
     const name = CHECK_ALARM_PREFIX + search.id;
     await browser.alarms.clear(name);
+    // Disabled searches get no timer.
+    if (search.enabled === false) continue;
+    const minutes = jitteredInterval(search);
     browser.alarms.create(name, { periodInMinutes: minutes });
   }
 
-  // Drop alarms for searches that no longer exist.
+  // Drop alarms for searches that no longer exist or are disabled.
   const existing = await browser.alarms.getAll();
   for (const alarm of existing) {
     if (alarm.name.startsWith(CHECK_ALARM_PREFIX)) {
       const id = alarm.name.slice(CHECK_ALARM_PREFIX.length);
-      if (!searches.some(s => s.id === id)) {
+      const search = searches.find(s => s.id === id);
+      if (!search || search.enabled === false) {
         await browser.alarms.clear(alarm.name);
       }
     }
   }
+}
+
+// Computes the actual interval (minutes) for a search, applying the random
+// jitter range when enabled. Always at least 1 minute.
+function jitteredInterval(search) {
+  const base = Math.max(1, search.interval || 1);
+  const jitter = search.jitter || {};
+  if (jitter.enabled === false) return base;
+  const back = Math.max(0, Number(jitter.back) || 0) / 100;
+  const forward = Math.max(0, Number(jitter.forward) || 0) / 100;
+  const min = Math.max(1, base * (1 - back));
+  const max = base * (1 + forward);
+  return Math.round((min + Math.random() * (max - min)) * 100) / 100;
 }
 
 async function clearAllAlarms() {
@@ -119,6 +135,12 @@ browser.runtime.onMessage.addListener(msg => {
     return getEnabled();
   } else if (msg.type === "getEnabled") {
     return getEnabled();
+  } else if (msg.type === "setSearchEnabled") {
+    return (async () => {
+      await setSearchEnabled(msg.searchId, msg.enabled);
+      if (msg.enabled) checkSearch(msg.searchId, false);
+      return true;
+    })();
   } else if (msg.type === "testTelegram") {
     // Returning a Promise lets the caller await the result.
     return (async () => {
@@ -134,8 +156,19 @@ async function checkAll() {
   const searches = await getSearches();
   // Run checks sequentially so overlapping invocations can't double-report.
   for (const search of searches) {
+    // Only enabled searches are part of the global "check all".
+    if (search.enabled === false) continue;
     await checkSearch(search.id, false);
   }
+}
+
+async function setSearchEnabled(id, enabled) {
+  const searches = await getSearches();
+  const search = searches.find(s => s.id === id);
+  if (!search) return;
+  search.enabled = enabled;
+  await saveSearches(searches);
+  await scheduleAll();
 }
 
 // --- Checking --------------------------------------------------------------
