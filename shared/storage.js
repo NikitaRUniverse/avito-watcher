@@ -34,6 +34,9 @@ function defaultSearch(overrides = {}) {
     jitter: { enabled: true, back: 30, forward: 30 },
     checkLimit: 5,
     thresholds: { low: 20000, high: 40000 },
+    // Whether to auto-open the listing page on detection, by urgency.
+    // one of: "none" | "urgent" | "urgentCurious" | "all"
+    openMode: "none",
     // Per-search bot: when enabled, sends notifications via its own bot token.
     // It uses the same recipient chat IDs as the main Telegram settings.
     // skipMainBot: when enabled, suppresses the main bot for this search.

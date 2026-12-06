@@ -243,6 +243,12 @@ async function runCheck(id, manual) {
     await addReportedItems(newItems.map(i => i.id));
     // Browser notification for the newly found items.
     notify(`Новых объявлений: ${newItems.length}`, search.url, search.name);
+
+    // Optionally open listing pages of items that meet the chosen urgency.
+    const toOpen = newItems.filter(item => shouldOpenListing(item, search));
+    for (const item of toOpen) {
+      browser.tabs.create({ url: item.url, active: false }).catch(() => {});
+    }
   } else if (manual && !pendingTelegram.length) {
     notify("Новых объявлений нет", search.url, search.name);
   }
@@ -279,6 +285,19 @@ function matchesRequiredKeywords(title, keywords = []) {
     const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(^|[^a-zа-яё0-9])${escaped}([^a-zа-яё0-9]|$)`, "i").test(lower);
   });
+}
+
+// Returns true if a detected item's listing page should be auto-opened, based
+// on the search's openMode and the item's price urgency.
+function shouldOpenListing(item, search) {
+  const mode = search.openMode || "none";
+  if (mode === "none" || !item.url) return false;
+  const urgency = classifyUrgency(parsePrice(item.price), search.thresholds);
+  const key = urgency ? urgency.key : null;
+  if (mode === "urgent") return key === "urgent";
+  if (mode === "urgentCurious") return key === "urgent" || key === "curious";
+  if (mode === "all") return true;
+  return false;
 }
 
 async function deliverNewItems(items, search) {

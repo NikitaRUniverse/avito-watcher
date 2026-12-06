@@ -239,6 +239,7 @@ function openEditor(search) {
     .join(", ");
   $("edLow").value = search.thresholds?.low ?? 20000;
   $("edHigh").value = search.thresholds?.high ?? 40000;
+  $("edOpenMode").value = search.openMode || "none";
 
   const ownBot = search.ownBot || {};
   $("edOwnBot").checked = !!ownBot.enabled;
@@ -275,6 +276,7 @@ async function saveEditor() {
     back: Math.max(0, Math.min(90, Number($("edJitterBack").value) || 0)),
     forward: Math.max(0, Math.min(90, Number($("edJitterForward").value) || 0))
   };
+  const openMode = $("edOpenMode").value;
 
   const excludeKeywords = parseKeywordList($("edExcludeKeywords").value);
   const requireKeywords = parseKeywordList($("edRequireKeywords").value);
@@ -302,12 +304,13 @@ async function saveEditor() {
       jitter,
       checkLimit,
       thresholds: { low, high },
+      openMode,
       ownBot,
       excludeKeywords,
       requireKeywords
     };
   } else {
-    searches.push(defaultSearch({ name, url, interval, jitter, checkLimit, thresholds: { low, high }, ownBot, excludeKeywords, requireKeywords }));
+    searches.push(defaultSearch({ name, url, interval, jitter, checkLimit, thresholds: { low, high }, openMode, ownBot, excludeKeywords, requireKeywords }));
   }
 
   await saveSearches(searches);
@@ -384,6 +387,7 @@ async function importData(file) {
       },
       excludeKeywords: Array.isArray(s.excludeKeywords) ? s.excludeKeywords : [],
       requireKeywords: Array.isArray(s.requireKeywords) ? s.requireKeywords : [],
+      openMode: ["none", "urgent", "urgentCurious", "all"].includes(s.openMode) ? s.openMode : "none",
       lastItems: Array.isArray(s.lastItems) ? s.lastItems : []
     });
   });

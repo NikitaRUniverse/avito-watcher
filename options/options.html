@@ -385,6 +385,20 @@
           </div>
         </div>
 
+        <div class="field">
+          <label>Открывать страницу объявления</label>
+          <select id="edOpenMode">
+            <option value="none">Не открывать</option>
+            <option value="urgent">Только срочные</option>
+            <option value="urgentCurious">Срочные и любопытные</option>
+            <option value="all">Открывать все</option>
+          </select>
+          <div class="hint">
+            При обнаружении нового объявления, попадающего под выбранную срочность, его страница
+            автоматически откроется в новой вкладке браузера.
+          </div>
+        </div>
+
         <div class="field" style="margin-top:8px">
           <label class="toggle">
             <input type="checkbox" id="edJitter">
