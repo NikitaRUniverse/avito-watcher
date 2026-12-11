@@ -12,12 +12,33 @@
     return m ? m[1] : null;
   };
 
+  // Extract the price from an item element. Tries several known selectors and
+  // finally falls back to scanning the card's text for a "₽"-suffixed number,
+  // to survive Avito markup changes.
+  const extractPrice = el => {
+    const candidates = [
+      () => el.querySelector('meta[itemprop="price"]')?.getAttribute("content"),
+      () => el.querySelector('[itemprop="price"]')?.getAttribute("content"),
+      () => el.querySelector('[data-marker="item-price"]')?.innerText,
+      () => el.querySelector('[data-marker*="price"]')?.innerText,
+      () => el.querySelector('[itemprop="price"]')?.textContent,
+      () => el.querySelector(".price")?.innerText
+    ];
+    for (const get of candidates) {
+      const value = get();
+      if (value && /\d/.test(value)) return value.trim();
+    }
+    // Fallback: scan the card text for a number followed by the ₽ symbol.
+    const text = el.innerText || "";
+    const m = text.match(/(\d[\d\s\u00a0]*)\s*₽/);
+    if (m) return m[1];
+    return null;
+  };
+
   const collectItems = () =>
     [...document.querySelectorAll(ITEM_SELECTOR)]
       .map(el => {
         const link = el.querySelector('[data-marker="item-title"]');
-        const priceMeta = el.querySelector('meta[itemprop="price"]');
-        const priceEl = el.querySelector('[data-marker="item-price"]');
         const url = link ? link.href : null;
         return {
           id: listingIdFromUrl(url) || el.getAttribute("data-item-id"),
@@ -25,11 +46,7 @@
             ? link.innerText.trim()
             : el.querySelector("h3")?.innerText?.trim(),
           url,
-          price: priceMeta
-            ? priceMeta.getAttribute("content")
-            : priceEl
-              ? priceEl.innerText.trim()
-              : null
+          price: extractPrice(el)
         };
       })
       .filter(item => item.id);

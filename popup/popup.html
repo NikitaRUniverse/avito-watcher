@@ -169,6 +169,22 @@
       border-top: 1px solid rgba(255,255,255,.08);
     }
     #status.show { transform: translateY(0); }
+    .release-banner {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .release-banner a {
+      color: #fff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -181,6 +197,11 @@
       <button class="btn ghost small" id="openOptions">Настройки</button>
       <button class="btn small" id="checkAll">Проверить все</button>
     </div>
+  </div>
+
+  <div class="release-banner hidden" id="releaseBanner">
+    <span>Доступна новая версия</span>
+    <a href="https://github.com/NikitaRUniverse/avito-watcher/releases" target="_blank" rel="noopener">Смотреть на GitHub</a>
   </div>
 
   <div class="content" id="searchList"></div>

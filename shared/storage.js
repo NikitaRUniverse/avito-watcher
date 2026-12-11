@@ -12,10 +12,14 @@ const TELEGRAM_KEY = "telegram";
 const REPORTED_KEY = "reportedItems";
 const TELEGRAM_SENT_KEY = "telegramSentItems";
 const ENABLED_KEY = "enabled";
+const LAST_RELEASE_KEY = "lastReleaseCheck";
 const DEFAULT_URL = "https://www.avito.ru/all/bytovaya_elektronika?cd=1&q=quest&s=104";
 const LAST_ITEMS_CAP = 300;
 const REPORTED_ITEMS_CAP = 2000;
 const TELEGRAM_SENT_CAP = 2000;
+const GITHUB_REPO = "NikitaRUniverse/avito-watcher";
+const GITHUB_RELEASES_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+const RELEASE_CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000; // every 12 hours
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -104,6 +108,45 @@ async function getEnabled() {
 
 async function saveEnabled(enabled) {
   await browser.storage.local.set({ [ENABLED_KEY]: !!enabled });
+}
+
+// --- Release check ---------------------------------------------------------
+
+// Returns the newest release tag ("v1.3.0") that is newer than the installed
+// version, or null if up to date. Caches the result to avoid hammering GitHub.
+async function getLatestRelease() {
+  const now = Date.now();
+  const last = await browser.storage.local.get(LAST_RELEASE_KEY);
+  if (last && last[LAST_RELEASE_KEY] && now - last[LAST_RELEASE_KEY].ts < RELEASE_CHECK_INTERVAL_MS) {
+    return last[LAST_RELEASE_KEY].tag || null;
+  }
+  try {
+    const res = await fetch(GITHUB_RELEASES_URL);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const tag = data && data.tag_name ? data.tag_name : null;
+    if (!tag) return null;
+    await browser.storage.local.set({ [LAST_RELEASE_KEY]: { ts: now, tag } });
+    return tag;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Returns true if the given GitHub release tag is newer than the current
+// installed version.
+function isNewerRelease(tag, currentVersion) {
+  if (!tag) return false;
+  const normalize = s => String(s).replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+  const a = normalize(tag);
+  const b = normalize(currentVersion);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i] || 0;
+    const y = b[i] || 0;
+    if (x > y) return true;
+    if (x < y) return false;
+  }
+  return false;
 }
 
 // Global, persisted set of listing IDs already reported to the user, shared

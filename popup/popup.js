@@ -4,6 +4,7 @@ const checkAllBtn = document.getElementById("checkAll");
 const openOptionsBtn = document.getElementById("openOptions");
 const masterToggle = document.getElementById("masterToggle");
 const statusEl = document.getElementById("status");
+const releaseBanner = document.getElementById("releaseBanner");
 
 let statusTimer = null;
 
@@ -111,8 +112,17 @@ async function loadMasterToggle() {
   masterToggle.checked = await browser.runtime.sendMessage({ type: "getEnabled" });
 }
 
+async function showReleaseBanner() {
+  const installed = browser.runtime.getManifest().version;
+  const latest = await getLatestRelease();
+  if (isNewerRelease(latest, installed)) {
+    releaseBanner.classList.remove("hidden");
+  }
+}
+
 render();
 loadMasterToggle();
+showReleaseBanner();
 browser.storage.onChanged.addListener(changes => {
   if (changes[ENABLED_KEY]) masterToggle.checked = !!changes[ENABLED_KEY].newValue;
   render();

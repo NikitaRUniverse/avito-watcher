@@ -15,13 +15,33 @@ browser.runtime.onInstalled.addListener(async () => {
   updateBrowserActionIcon(await getEnabled());
   await scheduleAll();
   checkAll();
+  checkForRelease();
 });
 
 browser.runtime.onStartup.addListener(async () => {
   updateBrowserActionIcon(await getEnabled());
   await scheduleAll();
   checkAll();
+  checkForRelease();
 });
+
+// Periodically look for a newer release on GitHub.
+async function checkForRelease() {
+  const installed = browser.runtime.getManifest().version;
+  const latest = await getLatestRelease();
+  if (isNewerRelease(latest, installed)) {
+    try {
+      await browser.notifications.create({
+        type: "basic",
+        iconUrl: "icons/icon-128.png",
+        title: "Доступна новая версия",
+        message: `Вышла версия ${latest.replace(/^v/i, "")} расширения Avito Watcher. Откройте страницу релизов на GitHub.`
+      });
+    } catch (e) {
+      /* ignore */
+    }
+  }
+}
 
 browser.storage.onChanged.addListener(changes => {
   if (changes[SEARCHES_KEY]) scheduleAll();

@@ -279,12 +279,36 @@
       display: inline-block;
       text-align: center;
     }
+    .release-banner {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .release-banner a {
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .release-banner a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Avito Watcher</h1>
     <div class="sub">Отслеживание поисков и отправка в Telegram</div>
+
+    <div class="release-banner hidden" id="releaseBanner">
+      <span>Доступна новая версия расширения</span>
+      <a href="https://github.com/NikitaRUniverse/avito-watcher/releases" target="_blank" rel="noopener">Смотреть на GitHub</a>
+    </div>
 
     <!-- Master switch -->
     <div class="card">

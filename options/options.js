@@ -441,7 +441,16 @@ $("importFile").addEventListener("change", e => {
 // Show the extension version in the footer.
 $("appVersion").textContent = browser.runtime.getManifest().version;
 
+async function showReleaseBanner() {
+  const installed = browser.runtime.getManifest().version;
+  const latest = await getLatestRelease();
+  if (isNewerRelease(latest, installed)) {
+    $("releaseBanner").classList.remove("hidden");
+  }
+}
+
 loadMasterToggle();
 wireMasterToggle();
 loadTelegram();
 renderSearches();
+showReleaseBanner();
